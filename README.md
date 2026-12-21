@@ -24,6 +24,32 @@ The default reference is compact; descriptions can be included at generation
 time. This is a schema snapshot, not a replacement for event-specific
 SecOps validation or parser testing.
 
+## Filter deprecated fields
+
+The examples below use the Python-based `yq` (a `jq` wrapper).
+To display only non-deprecated fields:
+
+```bash
+yq 'with_entries(select(.value.deprecated != true))' udm_schema.yaml
+```
+
+To save a YAML reference containing only non-deprecated fields:
+
+```bash
+yq -y 'with_entries(select(.value.deprecated != true))' \
+  udm_schema.yaml > udm_active_schema.yaml
+```
+
+To search non-deprecated field paths:
+
+```bash
+yq -r 'to_entries[] | select(.value.deprecated != true) | .key' \
+  udm_schema.yaml | grep availability_zone
+```
+
+Fields without a `deprecated` property are included. Keep the original
+schema for reference and compatibility with existing parsers.
+
 ## Regenerate
 
 Run from this directory:
