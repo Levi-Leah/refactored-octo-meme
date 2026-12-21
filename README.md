@@ -57,7 +57,7 @@ enums separately. Change the regular expression passed to `--arg pattern`
 to search for another field or restrict the search to a particular UDM noun.
 
 ```bash
-yq -y -s --arg pattern '^about\..*environment$'
+yq -y -s --arg pattern '^about\..*environment$' '
   .[1] as $enums
   | .[0]
   | with_entries(
