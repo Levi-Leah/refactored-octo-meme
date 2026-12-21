@@ -50,6 +50,72 @@ yq -r 'to_entries[] | select(.value.deprecated != true) | .key' \
 Fields without a `deprecated` property are included. Keep the original
 schema for reference and compatibility with existing parsers.
 
+## Search fields and enum values together
+
+Use this single command instead of grepping field names and looking up
+enums separately. Change the regular expression passed to `--arg pattern`
+to search for another field or restrict the search to a particular UDM noun.
+
+```bash
+yq -y -s --arg pattern '^about\..*environment
+Run from this directory:
+
+```bash
+python3 -m pip install PyYAML
+git clone https://github.com/tenzir/skills.git tenzir-skills
+git -C tenzir-skills checkout 6a7987f323dde3fa9a2baae3fed6451ec67a3995
+python3 flatten_schema.py tenzir-skills/skills/tenzir-udm
+python3 -m unittest -v
+```
+
+Use `--descriptions` to additionally retain field descriptions:
+
+```bash
+python3 flatten_schema.py tenzir-skills/skills/tenzir-udm --descriptions
+```
+
+## Source and limitations
+
+The reference was transformed from the third-party Tenzir UDM schema at
+https://github.com/tenzir/skills/tree/6a7987f323dde3fa9a2baae3fed6451ec67a3995/skills/tenzir-udm .
+Tenzir's repository is Apache-2.0 licensed; the upstream license is included
+as LICENSE-TENZIR. The upstream snapshot is pinned for reproducibility,
+not asserted to be Google's latest authoritative schema.
+
+The original schema can be used directly for descriptions, ingestion names
+and record guidance. This project does not use Tenzir's runtime.
+ '
+  .[1] as $enums
+  | .[0]
+  | with_entries(
+      select((.key | test($pattern)) and .value.deprecated != true)
+      | if .value.enum then
+          .value.enum_values = $enums[.value.enum]
+        else . end
+    )
+' udm_schema.yaml udm_enums.yaml
+```
+
+For example, one of the matches is:
+
+```yaml
+about.resource.attribute.cloud.environment:
+  type: CloudEnvironment
+  repeated: true
+  enum: CloudEnvironment
+  enum_values:
+    UNSPECIFIED_CLOUD_ENVIRONMENT: 0
+    GOOGLE_CLOUD_PLATFORM: 1
+    AMAZON_WEB_SERVICES: 2
+    MICROSOFT_AZURE: 3
+```
+
+Fields without an enum retain their declared type and other metadata.
+The enum values show whether a conversion is needed and help rule out
+semantically incompatible fields. They do not guarantee that a mapping
+is appropriate: check the field's meaning and event-specific UDM
+requirements too. The original YAML files are not modified.
+
 ## Regenerate
 
 Run from this directory:
