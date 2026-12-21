@@ -57,34 +57,7 @@ enums separately. Change the regular expression passed to `--arg pattern`
 to search for another field or restrict the search to a particular UDM noun.
 
 ```bash
-yq -y -s --arg pattern '^about\..*environment
-Run from this directory:
-
-```bash
-python3 -m pip install PyYAML
-git clone https://github.com/tenzir/skills.git tenzir-skills
-git -C tenzir-skills checkout 6a7987f323dde3fa9a2baae3fed6451ec67a3995
-python3 flatten_schema.py tenzir-skills/skills/tenzir-udm
-python3 -m unittest -v
-```
-
-Use `--descriptions` to additionally retain field descriptions:
-
-```bash
-python3 flatten_schema.py tenzir-skills/skills/tenzir-udm --descriptions
-```
-
-## Source and limitations
-
-The reference was transformed from the third-party Tenzir UDM schema at
-https://github.com/tenzir/skills/tree/6a7987f323dde3fa9a2baae3fed6451ec67a3995/skills/tenzir-udm .
-Tenzir's repository is Apache-2.0 licensed; the upstream license is included
-as LICENSE-TENZIR. The upstream snapshot is pinned for reproducibility,
-not asserted to be Google's latest authoritative schema.
-
-The original schema can be used directly for descriptions, ingestion names
-and record guidance. This project does not use Tenzir's runtime.
- '
+yq -y -s --arg pattern '^about\..*environment$'
   .[1] as $enums
   | .[0]
   | with_entries(
